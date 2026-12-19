@@ -1,0 +1,139 @@
+NEXUS BACKEND — BUILD ROADMAP
+=============================
+
+Your job
+--------
+Build the backend yourself. This repository contains learning scaffolding, not a finished backend. Every Java file is intentionally incomplete. Read the TODOs, research the syntax when needed, implement one small part, run tests, and only then continue.
+
+Do not skip ahead to JWT. First make the data model and CRUD work, then add authentication and authorization. A working CRUD API with weak security is not a finished project.
+
+STACK / CONTRACT
+----------------
+Java 21, Spring Boot 3.4.5, Spring Web, Validation, Spring Data JPA, Spring Security, PostgreSQL, JJWT.
+Base path: /api/v1
+Read backend/README.md for exact request/response fields and status codes.
+IDs for projects and tasks are UUID strings. A user owns projects; a project owns tasks.
+Never accept ownerId/userId from the client. Determine the current user from the authenticated principal.
+
+IMPLEMENTATION ORDER
+--------------------
+
+PHASE 0 — Prepare and understand
+[ ] 0.1 Read backend/README.md and this file completely.
+[ ] 0.2 Install/use JDK 21, Maven and PostgreSQL. Verify: java -version, mvn -version.
+[ ] 0.3 Create a local database and a local environment configuration. Never commit passwords or JWT secrets.
+[ ] 0.4 Understand the request path: HTTP request -> Controller -> Service -> Repository -> Database -> response DTO.
+[ ] 0.5 Understand why DTOs and entities are different.
+
+Checkpoint: explain the request path in your own words before coding.
+
+PHASE 1 — Application starts
+[ ] 1.1 Implement NexusApplication.java as the Spring Boot entry point.
+[ ] 1.2 Configure application.yml using environment variables for database connection.
+[ ] 1.3 Start the app and resolve startup/configuration errors.
+[ ] 1.4 Add a simple temporary health check only if needed; do not invent a permanent API contract route.
+
+Checkpoint: application starts without database/security errors.
+
+PHASE 2 — Domain model and persistence
+[ ] 2.1 Implement User entity and UserRepository.
+[ ] 2.2 Implement ProjectStatus enum and Project entity.
+[ ] 2.3 Implement ProjectRepository. Think about how a project query is scoped to its owner.
+[ ] 2.4 Implement TaskStatus and TaskPriority enums.
+[ ] 2.5 Implement Task entity and TaskRepository.
+[ ] 2.6 Decide and implement project-to-task deletion behaviour (contract expects defined dependent deletion).
+[ ] 2.7 Add database constraints and a migration strategy (Flyway/Liquibase dependency is not currently in pom.xml; decide and add one deliberately before relying on migrations).
+
+Checkpoint: entities map correctly; repository tests prove relationships and constraints.
+
+PHASE 3 — DTOs and validation
+[ ] 3.1 Implement RegisterRequest and LoginRequest.
+[ ] 3.2 Implement AuthResponse and UserResponse.
+[ ] 3.3 Implement ProjectRequest and ProjectResponse.
+[ ] 3.4 Implement TaskRequest, TaskStatusRequest and TaskResponse.
+[ ] 3.5 Add Bean Validation constraints based on contract and sensible length limits.
+[ ] 3.6 Never expose password hashes or return JPA entities directly.
+
+Checkpoint: invalid payloads are rejected; response DTOs contain only contract fields.
+
+PHASE 4 — Project CRUD (initially test service logic carefully)
+[ ] 4.1 Implement ProjectService methods for list, create, get, update, delete.
+[ ] 4.2 Keep ownership in service/repository query design, not just controller checks.
+[ ] 4.3 Implement ProjectController routes exactly as backend/README.md.
+[ ] 4.4 Use correct HTTP status codes and Location header for creation.
+[ ] 4.5 Add tests for CRUD, missing IDs, and cross-user access.
+
+Checkpoint: project endpoints work and one user cannot read or modify another user's project.
+
+PHASE 5 — Task CRUD
+[ ] 5.1 Implement TaskService and TaskController.
+[ ] 5.2 Ensure a task can only be created inside a project owned by the current user.
+[ ] 5.3 Ensure every task read/update/status/delete checks ownership through its project.
+[ ] 5.4 Implement PATCH /tasks/{taskId}/status separately from normal task updates.
+[ ] 5.5 Add tests for task CRUD, invalid project, status changes and cross-user access.
+
+Checkpoint: task endpoints work without an ownership bypass.
+
+PHASE 6 — Authentication foundation (before JWT)
+[ ] 6.1 Implement password hashing with Spring Security PasswordEncoder (BCrypt).
+[ ] 6.2 Implement registration: normalize email, validate fields, handle duplicate email safely.
+[ ] 6.3 Implement login credential verification. Do not reveal whether the email exists.
+[ ] 6.4 Add auth service/controller tests, including duplicate and invalid credentials.
+
+Checkpoint: registration stores only a password hash; login verifies it.
+
+PHASE 7 — JWT and Spring Security
+[ ] 7.1 Implement JwtService: token creation, signature verification, expiry and subject extraction.
+[ ] 7.2 Read signing secret from environment; validate key strength/format at startup. Never hardcode it.
+[ ] 7.3 Implement JwtAuthenticationFilter and establish the authenticated principal.
+[ ] 7.4 Configure SecurityConfig: register/login public; projects/tasks and /auth/me protected.
+[ ] 7.5 Implement GET /auth/me using the authenticated principal.
+[ ] 7.6 Decide and implement real logout/revocation semantics. Removing a token in the browser is not server-side JWT revocation.
+[ ] 7.7 Test missing, malformed, expired and valid tokens plus protected endpoints.
+
+Checkpoint: a user can only access their own data after authenticating.
+
+PHASE 8 — Consistent errors and hardening
+[ ] 8.1 Implement ApiErrorResponse matching the README shape.
+[ ] 8.2 Implement GlobalExceptionHandler for validation, not-found, conflict and unexpected errors.
+[ ] 8.3 Never expose stack traces, SQL, secrets or raw internal exception messages.
+[ ] 8.4 Add transaction boundaries to multi-step operations.
+[ ] 8.5 Review pagination and deterministic sorting before collections grow.
+[ ] 8.6 Review CORS for the local frontend origin; do not use permissive wildcard credentials.
+
+Checkpoint: expected failures return consistent JSON and unexpected failures do not leak internals.
+
+PHASE 9 — Integration and frontend connection
+[ ] 9.1 Run the full test suite and fix failures.
+[ ] 9.2 Manually test each route using Postman/Insomnia/curl.
+[ ] 9.3 Connect frontend auth and project/task service modules to the real API.
+[ ] 9.4 Handle loading, empty, validation, 401, 403, 404, 409 and 5xx states.
+[ ] 9.5 Verify the frontend never sends an owner ID and the backend never trusts one.
+
+FINAL DEFINITION OF DONE
+------------------------
+[ ] App starts from documented environment setup.
+[ ] All routes and JSON fields match backend/README.md.
+[ ] Passwords are hashed; JWT secrets are not committed.
+[ ] Every project/task operation enforces ownership server-side.
+[ ] Validation, error handling and transaction behaviour are tested.
+[ ] Tests cover normal flow and failure/security cases.
+[ ] README setup instructions are accurate.
+
+HOW TO USE THE TODO SCAFFOLD
+----------------------------
+1. Open one file in the current phase.
+2. Read its file-level responsibility comment first.
+3. Attempt the TODO yourself.
+4. If syntax is the blocker, ask for a tiny standalone syntax example (e.g. "show me Spring @PostMapping syntax"). The example should not implement your actual Nexus method.
+5. Run the smallest relevant test or compile check.
+6. Ask for a review of your code; expect feedback and hints, not a replacement implementation.
+7. Mark the checkbox only when you can explain the code and its failure cases.
+
+IMPORTANT LEARNING RULES
+------------------------
+- Do not paste a full generated implementation.
+- Do not move to the next phase just because the code compiles.
+- Explain each important line in your own words.
+- Security is not a frontend feature. Backend ownership checks are mandatory.
+- Do not add teams, assignments, comments, attachments, recurring tasks or refresh-token rotation in this version. They are outside the agreed scope.
