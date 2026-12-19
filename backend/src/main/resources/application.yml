@@ -1,0 +1,4 @@
+# Runtime configuration for Nexus.
+# TODO: Configure PostgreSQL connection, JPA behaviour and server settings.
+# Read values from environment variables; never commit local credentials or secrets.
+# Think about: Which values differ between a developer machine and deployment?
