@@ -24,3 +24,30 @@ export function Calendar({tasks,onStatus}) { const days=['Sun','Mon','Tue','Wed'
 export function Inbox({onPage}) { return <><PageHeading eyebrow="STAY IN THE LOOP" title="Inbox" description="Updates and reminders from your workspace."/><div className="panel inbox-panel"><div className="inbox-item"><span className="inbox-icon purple">✦</span><div><strong>Welcome to Nexus</strong><p>Your workspace is ready. Start by creating a project or adding your first task.</p><small>Just now</small></div><Badge tone="info">New</Badge></div><div className="inbox-item"><span className="inbox-icon green">✓</span><div><strong>Brand Guidelines completed</strong><p>All tasks in this project have been marked as complete.</p><small>Yesterday</small></div></div><div className="inbox-item"><span className="inbox-icon orange">◷</span><div><strong>Upcoming deadline</strong><p>Website Redesign has tasks due this week. Review your priorities.</p><small>Dec 17, 2026</small></div><button className="text-button" onClick={()=>onPage('My tasks')}>View tasks →</button></div></div></> }
 
 export function Settings({notify}) { return <><PageHeading eyebrow="PREFERENCES" title="Settings" description="Manage your workspace preferences."/><div className="settings-layout"><section className="panel settings-panel"><h2>Profile</h2><p className="settings-description">Your personal account information.</p><div className="settings-profile"><Avatar initials="M"/><div><strong>Mani</strong><small>Personal workspace member</small></div><Badge tone="success">Active</Badge></div><label className="settings-field">Display name<input defaultValue="Mani"/></label><label className="settings-field">Email address<input defaultValue="mani@example.com" type="email"/></label><button className="primary-button" onClick={()=>notify('Profile settings are local preview only')}>Save changes</button></section><section className="panel settings-panel"><h2>Workspace preferences</h2><p className="settings-description">A few options to shape your experience.</p><div className="preference-row"><div><strong>Email notifications</strong><small>Receive reminders about upcoming deadlines.</small></div><input type="checkbox" defaultChecked/></div><div className="preference-row"><div><strong>Weekly summary</strong><small>Get a recap of your completed work.</small></div><input type="checkbox" defaultChecked/></div><div className="preference-row"><div><strong>Compact task rows</strong><small>Show more tasks on the screen.</small></div><input type="checkbox"/></div></section></div></> }
+
+
+export function AuthScreen({mode,onModeChange,onBack,onSubmit}) {
+  const isSignup = mode === 'signup'
+  return <main className="auth-shell">
+    <section className="auth-brand-panel">
+      <div className="auth-brand"><span className="brand-mark">n</span><span>nexus</span></div>
+      <div className="auth-brand-copy"><span className="banner-kicker">YOUR WORKSPACE, IN SYNC</span><h1>Make room for<br/>your best work.</h1><p>Bring projects, tasks and plans together in one calm workspace.</p></div>
+      <span className="auth-brand-foot">NEXUS · PERSONAL WORKSPACE</span>
+    </section>
+    <section className="auth-form-panel">
+      <button className="auth-back" onClick={onBack}>← Back to dashboard</button>
+      <form className="auth-form" onSubmit={onSubmit}>
+        <span className="eyebrow">{isSignup?'GET STARTED':'WELCOME BACK'}</span>
+        <h2>{isSignup?'Create your account':'Log in to Nexus'}</h2>
+        <p>{isSignup?'Start organizing your work in one place.':'Enter your details to continue to your workspace.'}</p>
+        {isSignup&&<label>Full name<input name="name" autoComplete="name" placeholder="Your name" required/></label>}
+        <label>Email address<input name="email" type="email" autoComplete="email" placeholder="you@example.com" required/></label>
+        <label>Password<input name="password" type="password" autoComplete={isSignup?'new-password':'current-password'} minLength="8" placeholder="At least 8 characters" required/></label>
+        {isSignup&&<label>Confirm password<input name="confirmPassword" type="password" autoComplete="new-password" minLength="8" placeholder="Re-enter your password" required/></label>}
+        <button className="primary-button auth-submit" type="submit">{isSignup?'Create account':'Log in'}</button>
+        <div className="auth-switch">{isSignup?'Already have an account?':'New to Nexus?'} <button type="button" onClick={()=>onModeChange(isSignup?'login':'signup')}>{isSignup?'Log in':'Sign up'}</button></div>
+        <small className="auth-preview-note">Preview only — account creation and login will work after backend authentication is connected.</small>
+      </form>
+    </section>
+  </main>
+}
