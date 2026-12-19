@@ -10,3 +10,39 @@
 .calendar-cell{overflow:hidden}
 .calendar-event{cursor:pointer}
 @media(max-width:520px){.calendar-toolbar{gap:5px}.calendar-toolbar .secondary-button{padding:7px 8px}.calendar-nav-right{gap:4px}}
+
+
+/* Sidebar scrolling and account menu */
+.sidebar{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ded9ef transparent}
+.sidebar-bottom{margin-top:auto;flex-shrink:0}
+.account-menu-wrap{position:relative}
+.account-trigger{border:0;background:transparent;padding:0;border-radius:50%;display:grid;place-items:center}
+.account-trigger:hover{outline:3px solid #f0edff}
+.account-dropdown{position:absolute;right:0;top:calc(100% + 12px);width:205px;padding:7px;background:#fff;border:1px solid #eeedf2;border-radius:11px;box-shadow:0 14px 38px #211a3a1c;z-index:15}
+.account-dropdown-user{display:grid;gap:3px;padding:10px;border-bottom:1px solid #f0eef4;margin-bottom:5px}
+.account-dropdown-user strong{font-size:11px;color:#39364c}
+.account-dropdown-user small{font-size:10px;color:#9995a6}
+.account-dropdown>button{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:7px;padding:10px;font-size:11px;color:#625e72}
+.account-dropdown>button:hover{background:#f7f5ff;color:#604bc2}
+.account-dropdown>button.account-signup{color:#6b52d0;font-weight:700}
+
+/* Authentication screens: UI preview until backend authentication is connected */
+.auth-shell{min-height:100vh;display:grid;grid-template-columns:minmax(300px,1fr) minmax(380px,1fr);background:#fff}
+.auth-brand-panel{background:linear-gradient(145deg,#282442,#514184);color:#fff;padding:38px 8%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.auth-brand{display:flex;align-items:center;gap:10px;font:800 23px Manrope,sans-serif}
+.auth-brand-copy{margin:auto 0;position:relative;z-index:1}
+.auth-brand-copy h1{font:800 clamp(32px,4vw,52px)/1.12 Manrope,sans-serif;letter-spacing:-1.8px;margin:17px 0}
+.auth-brand-copy p{font-size:13px;line-height:1.8;color:#d2cde5;max-width:340px}
+.auth-brand-foot{font-size:9px;letter-spacing:1.5px;color:#bcb4db}
+.auth-form-panel{padding:35px clamp(24px,7vw,90px);display:flex;flex-direction:column}
+.auth-back{align-self:flex-start;border:0;background:transparent;color:#777386;font-size:11px;padding:7px 0}
+.auth-form{width:min(390px,100%);margin:auto;display:grid;gap:15px}
+.auth-form h2{font:800 27px Manrope,sans-serif;color:#302d45;margin:0}
+.auth-form>p{font-size:11px;color:#9693a5;margin:-7px 0 8px}
+.auth-form>label{display:grid;gap:7px;font-size:10px;font-weight:700;color:#625e72}
+.auth-form input{width:100%;border:1px solid #e8e5ef;border-radius:8px;padding:12px;font-size:11px;color:#403c52;background:#fff}
+.auth-submit{width:100%;padding:12px;margin-top:4px}
+.auth-switch{text-align:center;font-size:10px;color:#8e899e}
+.auth-switch button{border:0;background:none;color:#6b52d0;font-size:10px;font-weight:700}
+.auth-preview-note{font-size:9px;line-height:1.6;text-align:center;color:#aaa6b4}
+@media(max-width:760px){.auth-shell{grid-template-columns:1fr}.auth-brand-panel{min-height:220px;padding:25px 24px}.auth-brand-copy{margin:35px 0 20px}.auth-brand-copy h1{font-size:30px;margin:10px 0}.auth-brand-copy p{font-size:11px;margin:0}.auth-brand-foot{display:none}.auth-form-panel{min-height:calc(100vh - 220px);padding:20px 24px}.auth-form{margin:35px auto}}
