@@ -1,122 +1,100 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useMemo, useState } from 'react'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+const initialProjects = [
+  { id:'PRJ-01', name:'Website Redesign', description:'Refresh the marketing site and improve conversion.', status:'In progress', color:'violet', progress:72, due:'Dec 24, 2026', tasks:18, done:13, owner:'You' },
+  { id:'PRJ-02', name:'Mobile App Launch', description:'Prepare the first public release for mobile.', status:'In progress', color:'blue', progress:48, due:'Jan 08, 2027', tasks:24, done:11, owner:'You' },
+  { id:'PRJ-03', name:'Brand Guidelines', description:'Create a consistent visual language for the product.', status:'Completed', color:'orange', progress:100, due:'Dec 15, 2026', tasks:12, done:12, owner:'You' },
+  { id:'PRJ-04', name:'Customer Research', description:'Collect feedback and identify product opportunities.', status:'Planning', color:'green', progress:20, due:'Jan 16, 2027', tasks:10, done:2, owner:'You' },
+]
+const initialTasks = [
+  { id:'TSK-101', title:'Finalize homepage wireframes', project:'Website Redesign', status:'Done', priority:'High', due:'Dec 18, 2026', tag:'Design' },
+  { id:'TSK-102', title:'Build responsive navigation', project:'Website Redesign', status:'In progress', priority:'High', due:'Dec 21, 2026', tag:'Development' },
+  { id:'TSK-103', title:'Review landing page copy', project:'Website Redesign', status:'To do', priority:'Medium', due:'Dec 22, 2026', tag:'Content' },
+  { id:'TSK-104', title:'Set up app authentication', project:'Mobile App Launch', status:'In progress', priority:'High', due:'Dec 23, 2026', tag:'Development' },
+  { id:'TSK-105', title:'Prepare app store assets', project:'Mobile App Launch', status:'To do', priority:'Low', due:'Dec 28, 2026', tag:'Design' },
+  { id:'TSK-106', title:'Conduct five user interviews', project:'Customer Research', status:'To do', priority:'Medium', due:'Jan 04, 2027', tag:'Research' },
+  { id:'TSK-107', title:'Document brand color tokens', project:'Brand Guidelines', status:'Done', priority:'Low', due:'Dec 15, 2026', tag:'Design' },
+]
+const navGroups = [
+  { label:'WORKSPACE', items:[['Overview','⌂'],['My tasks','▤'],['Projects','▦'],['Calendar','▦']] },
+  { label:'PERSONAL', items:[['Inbox','⌑'],['Settings','⚙']] },
+]
+function Icon({ children }) { return <span className="icon" aria-hidden="true">{children}</span> }
+function Avatar({ initials='M', tone='' }) { return <span className={'avatar '+tone}>{initials}</span> }
+function Progress({ value }) { return <div className="progress"><span style={{width:value+'%'}} /></div> }
+function Badge({ children, tone='' }) { return <span className={'badge '+tone}>{children}</span> }
+function Modal({ title, onClose, children }) { return <div className="modal-backdrop" onMouseDown={onClose}><section className="modal" onMouseDown={e=>e.stopPropagation()}><div className="modal-head"><h2>{title}</h2><button className="icon-button" onClick={onClose}>×</button></div>{children}</section></div> }
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+export default function App() {
+  const [page,setPage] = useState('Overview')
+  const [projects,setProjects] = useState(initialProjects)
+  const [tasks,setTasks] = useState(initialTasks)
+  const [query,setQuery] = useState('')
+  const [filter,setFilter] = useState('All')
+  const [modal,setModal] = useState('')
+  const [toast,setToast] = useState('')
+  const [selectedProject,setSelectedProject] = useState(null)
+  const [taskDraft,setTaskDraft] = useState({title:'',project:'Website Redesign',priority:'Medium',due:'2026-12-30'})
+  const [projectDraft,setProjectDraft] = useState({name:'',description:'',status:'Planning'})
+  const [mobileNav,setMobileNav] = useState(false)
+  const done = tasks.filter(t=>t.status==='Done').length
+  const active = tasks.filter(t=>t.status!=='Done').length
+  const visibleProjects = useMemo(()=>projects.filter(p=>(filter==='All'||p.status===filter)&&p.name.toLowerCase().includes(query.toLowerCase())),[projects,filter,query])
+  const visibleTasks = useMemo(()=>tasks.filter(t=>(filter==='All'||t.status===filter)&& (t.title+' '+t.project).toLowerCase().includes(query.toLowerCase())),[tasks,filter,query])
+  const notify = message => { setToast(message); window.setTimeout(()=>setToast(''),2600) }
+  const go = name => { setPage(name); setQuery(''); setFilter('All'); setMobileNav(false); setSelectedProject(null) }
+  const openProject = project => { setSelectedProject(project); setPage('Project details') }
+  const addProject = e => { e.preventDefault(); if(!projectDraft.name.trim())return; const p={...projectDraft,id:'PRJ-'+String(projects.length+1).padStart(2,'0'),color:'violet',progress:0,tasks:0,done:0,due:'Jan 20, 2027',owner:'You'}; setProjects([...projects,p]);setModal('');setProjectDraft({name:'',description:'',status:'Planning'});notify('Project created') }
+  const addTask = e => { e.preventDefault(); if(!taskDraft.title.trim())return;setTasks([{...taskDraft,id:'TSK-'+(108+tasks.length),status:'To do',tag:'General',due:new Date(taskDraft.due+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'})},...tasks]);setModal('');setTaskDraft({title:'',project:'Website Redesign',priority:'Medium',due:'2026-12-30'});notify('Task added to your workspace') }
+  const updateStatus = (id,status) => { setTasks(ts=>ts.map(t=>t.id===id?{...t,status}:t)); notify('Task updated') }
+  const title = selectedProject && page==='Project details' ? selectedProject.name : page
+  const upcoming = tasks.filter(t=>t.status!=='Done').slice(0,4)
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+  return <div className="app-shell">
+    <aside className={'sidebar '+(mobileNav?'sidebar-open':'')}>
+      <div className="brand"><span className="brand-mark">n</span><span>nexus</span><span className="brand-beta">BETA</span><button className="mobile-close" onClick={()=>setMobileNav(false)}>×</button></div>
+      <button className="workspace-switch"><span className="workspace-avatar">N</span><span className="workspace-copy"><strong>Personal workspace</strong><small>Free plan</small></span><span className="chevron">⌄</span></button>
+      <button className="primary-button sidebar-create" onClick={()=>setModal('task')}><span>＋</span> Create new task <kbd>N</kbd></button>
+      {navGroups.map(group=><div className="nav-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(([name,icon])=><button key={name} className={'nav-item '+(page===name?'active':'')} onClick={()=>go(name)}><Icon>{icon}</Icon>{name}{name==='Inbox'&&<span className="nav-count">3</span>}</button>)}</div>)}
+      <div className="sidebar-bottom"><div className="upgrade-card"><div className="upgrade-icon">✦</div><strong>Make room for big ideas</strong><p>Upgrade your workspace to unlock more possibilities.</p><button onClick={()=>notify('Plans are coming soon')}>Explore plans <span>↗</span></button></div><div className="profile-row"><Avatar/><span><strong>Mani</strong><small>Personal account</small></span><button className="more-button" onClick={()=>go('Settings')}>•••</button></div></div>
+    </aside>
+    {mobileNav&&<div className="mobile-scrim" onClick={()=>setMobileNav(false)}/>}
+    <main className="main-area">
+      <header className="topbar"><div className="breadcrumbs"><button className="mobile-menu" onClick={()=>setMobileNav(true)}>☰</button><span>Workspace</span><b>/</b><strong>{title}</strong></div><div className="top-actions"><label className="global-search"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search anything..." /><kbd>⌘ K</kbd></label><button className="icon-button notification" onClick={()=>go('Inbox')}>♧<i/></button><Avatar/></div></header>
+      <div className="page-content">
+        {page==='Overview'&&<Overview projects={projects} tasks={tasks} done={done} active={active} upcoming={upcoming} onPage={go} onAdd={()=>setModal('task')} onProject={openProject} onStatus={updateStatus}/>}
+        {page==='Projects'&&<Projects projects={visibleProjects} filter={filter} setFilter={setFilter} onAdd={()=>setModal('project')} onOpen={openProject}/>}
+        {page==='Project details'&&selectedProject&&<ProjectDetails project={selectedProject} tasks={tasks.filter(t=>t.project===selectedProject.name)} onBack={()=>go('Projects')} onAdd={()=>{setTaskDraft(d=>({...d,project:selectedProject.name}));setModal('task')}} onStatus={updateStatus}/>}
+        {page==='My tasks'&&<Tasks tasks={visibleTasks} filter={filter} setFilter={setFilter} onAdd={()=>setModal('task')} onStatus={updateStatus}/>}
+        {page==='Calendar'&&<Calendar tasks={tasks} onStatus={updateStatus}/>}
+        {page==='Inbox'&&<Inbox onPage={go}/>}
+        {page==='Settings'&&<Settings notify={notify}/>}
+      </div>
+    </main>
+    {modal==='task'&&<Modal title="Create a task" onClose={()=>setModal('')}><form className="modal-form" onSubmit={addTask}><label>Task name<input autoFocus value={taskDraft.title} onChange={e=>setTaskDraft({...taskDraft,title:e.target.value})} placeholder="e.g. Prepare project brief" required/></label><label>Project<select value={taskDraft.project} onChange={e=>setTaskDraft({...taskDraft,project:e.target.value})}>{projects.map(p=><option key={p.id}>{p.name}</option>)}</select></label><div className="form-row"><label>Priority<select value={taskDraft.priority} onChange={e=>setTaskDraft({...taskDraft,priority:e.target.value})}><option>Low</option><option>Medium</option><option>High</option></select></label><label>Due date<input type="date" value={taskDraft.due} onChange={e=>setTaskDraft({...taskDraft,due:e.target.value})}/></label></div><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setModal('')}>Cancel</button><button className="primary-button">Create task</button></div></form></Modal>}
+    {modal==='project'&&<Modal title="Create a project" onClose={()=>setModal('')}><form className="modal-form" onSubmit={addProject}><label>Project name<input autoFocus value={projectDraft.name} onChange={e=>setProjectDraft({...projectDraft,name:e.target.value})} placeholder="e.g. Website redesign" required/></label><label>Description<textarea rows="3" value={projectDraft.description} onChange={e=>setProjectDraft({...projectDraft,description:e.target.value})} placeholder="What is this project about?"/></label><label>Status<select value={projectDraft.status} onChange={e=>setProjectDraft({...projectDraft,status:e.target.value})}><option>Planning</option><option>In progress</option><option>Completed</option></select></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setModal('')}>Cancel</button><button className="primary-button">Create project</button></div></form></Modal>}
+    {toast&&<div className="toast"><span>✓</span>{toast}</div>}
+  </div>
 }
 
-export default App
+function PageHeading({eyebrow,title,description,action,actionLabel}) { return <div className="page-heading"><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="page-description">{description}</p></div>{action&&<button className="primary-button" onClick={action}>＋ {actionLabel}</button>}</div> }
+function Overview({projects,tasks,done,active,upcoming,onPage,onAdd,onProject,onStatus}) {
+  const completion=Math.round(done/Math.max(tasks.length,1)*100)
+  return <><PageHeading eyebrow="FRIDAY, DECEMBER 19, 2026" title="Good morning, Mani" description="Here's what's happening across your workspace today." action={onAdd} actionLabel="New task"/>
+    <section className="welcome-banner"><div className="welcome-content"><span className="banner-kicker">YOUR WORKSPACE, IN SYNC</span><h2>Make progress on<br/>what matters.</h2><p>Small steps. Clear priorities. Better workdays.</p><button onClick={()=>onPage('Projects')}>Explore your projects <span>→</span></button></div><div className="banner-art"><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="art-core">✳</div><span className="art-dot dot-one"/><span className="art-dot dot-two"/><span className="art-dot dot-three"/></div></section>
+    <div className="section-title"><div><h2>Your overview</h2><p>A quick snapshot of your productivity.</p></div><span className="muted-label">THIS WEEK</span></div>
+    <div className="stats-grid"><Stat label="Total projects" value={projects.length} note="Across your workspace" icon="▦" tone="purple"/><Stat label="Active tasks" value={active} note="Still on your plate" icon="◷" tone="blue"/><Stat label="Completed tasks" value={done} note="Nice work so far" icon="✓" tone="green"/><Stat label="Completion rate" value={completion+'%'} note="Of all tracked tasks" icon="↗" tone="orange"/></div>
+    <div className="dashboard-grid"><section className="panel projects-panel"><div className="panel-heading"><div><h2>Projects</h2><p>Keep an eye on your active work.</p></div><button className="text-button" onClick={()=>onPage('Projects')}>View all <span>→</span></button></div><div className="project-list">{projects.slice(0,3).map(p=><button className="project-row" key={p.id} onClick={()=>onProject(p)}><span className={'project-symbol '+p.color}>{p.name.slice(0,1)}</span><span className="project-info"><strong>{p.name}</strong><small>{p.done} of {p.tasks} tasks completed</small><Progress value={p.progress}/></span><span className="project-percent">{p.progress}%</span></button>)}</div></section>
+    <section className="panel tasks-panel"><div className="panel-heading"><div><h2>Upcoming tasks</h2><p>What needs your attention next.</p></div><button className="text-button" onClick={()=>onPage('My tasks')}>See all <span>→</span></button></div><div className="upcoming-list">{upcoming.map(t=><div className="upcoming-row" key={t.id}><button className={'task-check '+(t.status==='Done'?'checked':'')} onClick={()=>onStatus(t.id,t.status==='Done'?'To do':'Done')}>{t.status==='Done'?'✓':''}</button><span className="upcoming-info"><strong>{t.title}</strong><small>{t.project}</small></span><span className="task-date">{t.due.split(',')[0]}</span></div>)}</div></section></div>
+    <div className="bottom-note"><span>✦</span><p><strong>A little progress adds up.</strong> You've completed {done} tasks so far. Keep your momentum going.</p><button onClick={()=>onPage('My tasks')}>View tasks →</button></div>
+  </>
+}
+function Stat({label,value,note,icon,tone}) { return <div className="stat-card"><div className={'stat-icon '+tone}>{icon}</div><span className="stat-label">{label}</span><strong className="stat-value">{value}</strong><span className="stat-note">{note}</span></div> }
+function Projects({projects,filter,setFilter,onAdd,onOpen}) { return <><PageHeading eyebrow="YOUR WORKSPACE" title="Projects" description="All your work, organized in one place." action={onAdd} actionLabel="New project"/><div className="toolbar"><div className="filter-tabs">{['All','In progress','Planning','Completed'].map(f=><button key={f} className={filter===f?'selected':''} onClick={()=>setFilter(f)}>{f}</button>)}</div><span className="result-count">{projects.length} projects</span></div><div className="projects-grid">{projects.map(p=><button className="project-card" key={p.id} onClick={()=>onOpen(p)}><div className="project-card-top"><span className={'project-symbol large '+p.color}>{p.name.slice(0,1)}</span><span className="card-more">•••</span></div><Badge tone={p.status==='Completed'?'success':p.status==='Planning'?'warning':'info'}>{p.status}</Badge><h3>{p.name}</h3><p>{p.description}</p><div className="project-card-meta"><span>{p.done}/{p.tasks} tasks</span><strong>{p.progress}%</strong></div><Progress value={p.progress}/><div className="project-card-footer"><Avatar initials="M"/><span>Updated recently</span><span className="due-label">Due {p.due}</span></div></button>)}</div>{!projects.length&&<Empty title="No projects found" text="Try another filter or create a new project."/>}</> }
+function Tasks({tasks,filter,setFilter,onAdd,onStatus}) { return <><PageHeading eyebrow="STAY ON TRACK" title="My tasks" description="Prioritize your day and keep things moving." action={onAdd} actionLabel="Add task"/><div className="toolbar"><div className="filter-tabs">{['All','To do','In progress','Done'].map(f=><button key={f} className={filter===f?'selected':''} onClick={()=>setFilter(f)}>{f}</button>)}</div><span className="result-count">{tasks.length} tasks</span></div><div className="panel table-panel"><div className="task-table-head"><span>Task</span><span>Project</span><span>Priority</span><span>Due date</span><span>Status</span></div>{tasks.map(t=><div className="task-table-row" key={t.id}><div className="task-name-cell"><button className={'task-check '+(t.status==='Done'?'checked':'')} onClick={()=>onStatus(t.id,t.status==='Done'?'To do':'Done')}>{t.status==='Done'?'✓':''}</button><span><strong>{t.title}</strong><small>{t.id} · {t.tag}</small></span></div><span className="table-project">{t.project}</span><span><Badge tone={t.priority==='High'?'danger':t.priority==='Medium'?'warning':'neutral'}>{t.priority}</Badge></span><span className="table-date">{t.due}</span><span><select className="status-select" value={t.status} onChange={e=>onStatus(t.id,e.target.value)}><option>To do</option><option>In progress</option><option>Done</option></select></span></div>)}</div>{!tasks.length&&<Empty title="Nothing here yet" text="Tasks matching your search will appear here."/>}</> }
+function ProjectDetails({project,tasks,onBack,onAdd,onStatus}) { return <><button className="back-link" onClick={onBack}>← Back to projects</button><PageHeading eyebrow="PROJECT DETAILS" title={project.name} description={project.description} action={onAdd} actionLabel="Add task"/><div className="detail-stats"><Stat label="Progress" value={project.progress+'%'} note="Overall completion" icon="↗" tone="purple"/><Stat label="Total tasks" value={tasks.length} note="In this project" icon="▤" tone="blue"/><Stat label="Completed" value={tasks.filter(t=>t.status==='Done').length} note="Tasks finished" icon="✓" tone="green"/></div><section className="panel detail-task-panel"><div className="panel-heading"><div><h2>Project tasks</h2><p>Track the work that moves this project forward.</p></div><Badge tone="info">{project.status}</Badge></div>{tasks.length?tasks.map(t=><div className="upcoming-row detail-task-row" key={t.id}><button className={'task-check '+(t.status==='Done'?'checked':'')} onClick={()=>onStatus(t.id,t.status==='Done'?'To do':'Done')}>{t.status==='Done'?'✓':''}</button><span className="upcoming-info"><strong>{t.title}</strong><small>{t.id} · {t.priority} priority</small></span><span className="task-date">{t.due}</span><select className="status-select" value={t.status} onChange={e=>onStatus(t.id,e.target.value)}><option>To do</option><option>In progress</option><option>Done</option></select></div>):<Empty title="No tasks yet" text="Add the first task to this project."/>}</section></> }
+function Calendar({tasks,onStatus}) { const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];return <><PageHeading eyebrow="PLAN AHEAD" title="Calendar" description="A simple view of the work coming up."/><div className="calendar-toolbar"><h2>December 2026</h2><Badge>Upcoming schedule</Badge></div><div className="calendar-grid">{days.map(d=><div className="calendar-day-label" key={d}>{d}</div>)}{Array.from({length:35},(_,i)=>{const day=i-1;const date=day>0&&day<=31?day:null;const matches=tasks.filter(t=>date&&Number(t.due.match(/\d+/)?.[0])===date&&t.due.includes('Dec'));return <div className={'calendar-cell '+(date===19?'today':'')} key={i}><span>{date||''}</span>{matches.slice(0,2).map(t=><button key={t.id} className={'calendar-event '+(t.status==='Done'?'event-done':'')} onClick={()=>onStatus(t.id,t.status==='Done'?'To do':'Done')}>{t.title}</button>)}</div>})}</div><p className="calendar-hint">Select an event to toggle its completion status. Dates are based on the sample workspace data.</p></> }
+function Inbox({onPage}) { return <><PageHeading eyebrow="STAY IN THE LOOP" title="Inbox" description="Updates and reminders from your workspace."/><div className="panel inbox-panel"><div className="inbox-item"><span className="inbox-icon purple">✦</span><div><strong>Welcome to Nexus</strong><p>Your workspace is ready. Start by creating a project or adding your first task.</p><small>Just now</small></div><Badge tone="info">New</Badge></div><div className="inbox-item"><span className="inbox-icon green">✓</span><div><strong>Brand Guidelines completed</strong><p>All tasks in this project have been marked as complete.</p><small>Yesterday</small></div></div><div className="inbox-item"><span className="inbox-icon orange">◷</span><div><strong>Upcoming deadline</strong><p>Website Redesign has tasks due this week. Review your priorities.</p><small>Dec 17, 2026</small></div><button className="text-button" onClick={()=>onPage('My tasks')}>View tasks →</button></div></div></> }
+function Settings({notify}) { return <><PageHeading eyebrow="PREFERENCES" title="Settings" description="Manage your workspace preferences."/><div className="settings-layout"><section className="panel settings-panel"><h2>Profile</h2><p className="settings-description">Your personal account information.</p><div className="settings-profile"><Avatar initials="M"/><div><strong>Mani</strong><small>Personal workspace member</small></div><Badge tone="success">Active</Badge></div><label className="settings-field">Display name<input defaultValue="Mani"/></label><label className="settings-field">Email address<input defaultValue="mani@example.com" type="email"/></label><button className="primary-button" onClick={()=>notify('Profile settings are local preview only')}>Save changes</button></section><section className="panel settings-panel"><h2>Workspace preferences</h2><p className="settings-description">A few options to shape your experience.</p><div className="preference-row"><div><strong>Email notifications</strong><small>Receive reminders about upcoming deadlines.</small></div><input type="checkbox" defaultChecked/></div><div className="preference-row"><div><strong>Weekly summary</strong><small>Get a recap of your completed work.</small></div><input type="checkbox" defaultChecked/></div><div className="preference-row"><div><strong>Compact task rows</strong><small>Show more tasks on the screen.</small></div><input type="checkbox"/></div></section></div></> }
+function Empty({title,text}) { return <div className="empty-state"><span>⌑</span><strong>{title}</strong><p>{text}</p></div> }

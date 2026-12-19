@@ -1,16 +1,31 @@
-# React + Vite
+# Nexus — Project & Task Workspace
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Nexus is a responsive project and task management workspace built with React and Vite. This phase focuses on the frontend experience and a stable API boundary for a separately implemented Spring Boot backend.
 
-Currently, two official plugins are available:
+## Run locally
+```bash
+npm install
+npm run dev
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Current frontend
+- Overview dashboard with project and task summaries
+- Projects list, filters, project creation and project detail view
+- Task list, status updates, priorities and task creation
+- Calendar, inbox and settings screens
+- Responsive desktop, tablet and mobile navigation
+- Local mock data for the UI; no backend calls are made yet
 
-## React Compiler
+## Architecture rules
+- Page components own page composition; shared visual primitives stay reusable.
+- API access belongs in `src/services/`, never directly inside page components.
+- UI components must not assume database IDs, ownership, or authorization.
+- Keep loading, empty, success and error states in data-driven screens.
+- Replace mock repositories with API service functions only after the backend contract is implemented.
+- Do not store passwords or trust client-side authorization.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Backend
+See [Backend API contract](../backend/README.md). The backend uses Java 21, Spring Boot and Maven. The Maven project descriptor and dependencies are intentionally retained; Java implementation/configuration files have been removed for the backend-learning phase.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Important
+The current UI uses local in-memory sample data. Refreshing the page resets changes. Login and server persistence are not implemented, and this must not be presented as a live multi-user application.
