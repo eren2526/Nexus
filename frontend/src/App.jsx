@@ -2,10 +2,12 @@ import { useMemo, useState } from 'react'
 import './App.css'
 import { initialProjects, initialTasks, navGroups } from './data/workspaceData.js'
 import { Avatar, Icon, Modal } from './components/Common.jsx'
-import { Calendar, Inbox, Overview, ProjectDetails, Projects, Settings, Tasks } from './pages/WorkspacePages.jsx'
+import { AuthScreen, Calendar, Inbox, Overview, ProjectDetails, Projects, Settings, Tasks } from './pages/WorkspacePages.jsx'
 
 export default function App() {
-  const [page,setPage] = useState('Overview')
+  const [page,setPage] = useState('My dashboard')
+  const [accountMenu,setAccountMenu] = useState(false)
+  const [authMode,setAuthMode] = useState('')
   const [projects,setProjects] = useState(initialProjects)
   const [tasks,setTasks] = useState(initialTasks)
   const [query,setQuery] = useState('')
@@ -32,7 +34,11 @@ export default function App() {
   const addTask = e => { e.preventDefault(); if(!taskDraft.title.trim())return;setTasks([{...taskDraft,id:'TSK-'+(108+tasks.length),status:'To do',tag:'General',due:new Date(taskDraft.due+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'})},...tasks]);setModal('');setTaskDraft({title:'',project:'Website Redesign',priority:'Medium',due:'2026-12-30'});notify('Task added to your workspace') }
   const updateStatus = (id,status) => { setTasks(ts=>ts.map(t=>t.id===id?{...t,status}:t)); notify('Task updated') }
   const title = selectedProject && page==='Project details' ? selectedProject.name : page
+  const openAuth = mode => { setAuthMode(mode); setAccountMenu(false) }
+  const submitAuth = event => { event.preventDefault(); notify('Authentication is a UI preview. Connect the backend to enable accounts.') }
   const upcoming = tasks.filter(t=>t.status!=='Done').slice(0,4)
+
+  if(authMode) return <AuthScreen mode={authMode} onModeChange={setAuthMode} onBack={()=>setAuthMode('')} onSubmit={submitAuth}/>
 
   return <div className="app-shell">
     <aside className={'sidebar '+(mobileNav?'sidebar-open':'')}>
@@ -44,9 +50,9 @@ export default function App() {
     </aside>
     {mobileNav&&<div className="mobile-scrim" onClick={()=>setMobileNav(false)}/>}
     <main className="main-area">
-      <header className="topbar"><div className="breadcrumbs"><button className="mobile-menu" onClick={()=>setMobileNav(true)}>☰</button><span>Workspace</span><b>/</b><strong>{title}</strong></div><div className="top-actions"><label className="global-search"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search anything..." /><kbd>⌘ K</kbd></label><button className="icon-button notification" onClick={()=>go('Inbox')}>♧<i/></button><Avatar/></div></header>
+      <header className="topbar"><div className="breadcrumbs"><button className="mobile-menu" onClick={()=>setMobileNav(true)}>☰</button><span>Workspace</span><b>/</b><strong>{title}</strong></div><div className="top-actions"><label className="global-search"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search anything..." /><kbd>⌘ K</kbd></label><div className="account-menu-wrap"><button className="account-trigger" aria-label="Open account menu" aria-expanded={accountMenu} onClick={()=>setAccountMenu(open=>!open)}><Avatar/></button>{accountMenu&&<div className="account-dropdown"><div className="account-dropdown-user"><strong>Mani</strong><small>Personal account</small></div><button onClick={()=>{go('My dashboard');setAccountMenu(false)}}>My dashboard</button><button onClick={()=>openAuth('login')}>Log in</button><button className="account-signup" onClick={()=>openAuth('signup')}>Create account</button></div>}</div></div></header>
       <div className="page-content">
-        {page==='Overview'&&<Overview projects={displayProjects} tasks={tasks} done={done} active={active} upcoming={upcoming} onPage={go} onAdd={()=>setModal('task')} onProject={openProject} onStatus={updateStatus}/>}
+        {page==='My dashboard'&&<Overview projects={displayProjects} tasks={tasks} done={done} active={active} upcoming={upcoming} onPage={go} onAdd={()=>setModal('task')} onProject={openProject} onStatus={updateStatus}/>}
         {page==='Projects'&&<Projects projects={displayProjects.filter(p=>(filter==='All'||p.status===filter)&&p.name.toLowerCase().includes(query.toLowerCase()))} filter={filter} setFilter={setFilter} onAdd={()=>setModal('project')} onOpen={openProject}/>}
         {page==='Project details'&&currentSelectedProject&&<ProjectDetails project={currentSelectedProject} tasks={tasks.filter(t=>t.project===currentSelectedProject.name)} onBack={()=>go('Projects')} onAdd={()=>{setTaskDraft(d=>({...d,project:selectedProject.name}));setModal('task')}} onStatus={updateStatus}/>}
         {page==='My tasks'&&<Tasks tasks={visibleTasks} filter={filter} setFilter={setFilter} onAdd={()=>setModal('task')} onStatus={updateStatus}/>}
