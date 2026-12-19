@@ -40,7 +40,6 @@ export default function App() {
   const [mobileNav,setMobileNav] = useState(false)
   const done = tasks.filter(t=>t.status==='Done').length
   const active = tasks.filter(t=>t.status!=='Done').length
-  const visibleProjects = useMemo(()=>projects.filter(p=>(filter==='All'||p.status===filter)&&p.name.toLowerCase().includes(query.toLowerCase())),[projects,filter,query])
   const visibleTasks = useMemo(()=>tasks.filter(t=>(filter==='All'||t.status===filter)&& (t.title+' '+t.project).toLowerCase().includes(query.toLowerCase())),[tasks,filter,query])
   const displayProjects = useMemo(()=>projects.map(project=>{
     const projectTasks=tasks.filter(task=>task.project===project.name)
