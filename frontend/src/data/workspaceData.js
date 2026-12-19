@@ -16,6 +16,6 @@ export const initialTasks = [
 ]
 
 export const navGroups = [
-  { label:'WORKSPACE', items:[['Overview','⌂'],['My tasks','▤'],['Projects','▦'],['Calendar','▦']] },
+  { label:'WORKSPACE', items:[['My dashboard','⌂'],['My tasks','▤'],['Projects','▦'],['Calendar','▦']] },
   { label:'PERSONAL', items:[['Inbox','⌑'],['Settings','⚙']] },
 ]
