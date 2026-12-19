@@ -42,6 +42,12 @@ export default function App() {
   const active = tasks.filter(t=>t.status!=='Done').length
   const visibleProjects = useMemo(()=>projects.filter(p=>(filter==='All'||p.status===filter)&&p.name.toLowerCase().includes(query.toLowerCase())),[projects,filter,query])
   const visibleTasks = useMemo(()=>tasks.filter(t=>(filter==='All'||t.status===filter)&& (t.title+' '+t.project).toLowerCase().includes(query.toLowerCase())),[tasks,filter,query])
+  const displayProjects = useMemo(()=>projects.map(project=>{
+    const projectTasks=tasks.filter(task=>task.project===project.name)
+    const completed=projectTasks.filter(task=>task.status==='Done').length
+    return {...project,tasks:projectTasks.length,done:completed,progress:projectTasks.length?Math.round(completed/projectTasks.length*100):0}
+  }),[projects,tasks])
+  const currentSelectedProject = displayProjects.find(project=>project.id===selectedProject?.id) || selectedProject
   const notify = message => { setToast(message); window.setTimeout(()=>setToast(''),2600) }
   const go = name => { setPage(name); setQuery(''); setFilter('All'); setMobileNav(false); setSelectedProject(null) }
   const openProject = project => { setSelectedProject(project); setPage('Project details') }
@@ -63,9 +69,9 @@ export default function App() {
     <main className="main-area">
       <header className="topbar"><div className="breadcrumbs"><button className="mobile-menu" onClick={()=>setMobileNav(true)}>☰</button><span>Workspace</span><b>/</b><strong>{title}</strong></div><div className="top-actions"><label className="global-search"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search anything..." /><kbd>⌘ K</kbd></label><button className="icon-button notification" onClick={()=>go('Inbox')}>♧<i/></button><Avatar/></div></header>
       <div className="page-content">
-        {page==='Overview'&&<Overview projects={projects} tasks={tasks} done={done} active={active} upcoming={upcoming} onPage={go} onAdd={()=>setModal('task')} onProject={openProject} onStatus={updateStatus}/>}
-        {page==='Projects'&&<Projects projects={visibleProjects} filter={filter} setFilter={setFilter} onAdd={()=>setModal('project')} onOpen={openProject}/>}
-        {page==='Project details'&&selectedProject&&<ProjectDetails project={selectedProject} tasks={tasks.filter(t=>t.project===selectedProject.name)} onBack={()=>go('Projects')} onAdd={()=>{setTaskDraft(d=>({...d,project:selectedProject.name}));setModal('task')}} onStatus={updateStatus}/>}
+        {page==='Overview'&&<Overview projects={displayProjects} tasks={tasks} done={done} active={active} upcoming={upcoming} onPage={go} onAdd={()=>setModal('task')} onProject={openProject} onStatus={updateStatus}/>}
+        {page==='Projects'&&<Projects projects={displayProjects.filter(p=>(filter==='All'||p.status===filter)&&p.name.toLowerCase().includes(query.toLowerCase()))} filter={filter} setFilter={setFilter} onAdd={()=>setModal('project')} onOpen={openProject}/>}
+        {page==='Project details'&&currentSelectedProject&&<ProjectDetails project={currentSelectedProject} tasks={tasks.filter(t=>t.project===currentSelectedProject.name)} onBack={()=>go('Projects')} onAdd={()=>{setTaskDraft(d=>({...d,project:selectedProject.name}));setModal('task')}} onStatus={updateStatus}/>}
         {page==='My tasks'&&<Tasks tasks={visibleTasks} filter={filter} setFilter={setFilter} onAdd={()=>setModal('task')} onStatus={updateStatus}/>}
         {page==='Calendar'&&<Calendar tasks={tasks} onStatus={updateStatus}/>}
         {page==='Inbox'&&<Inbox onPage={go}/>}
